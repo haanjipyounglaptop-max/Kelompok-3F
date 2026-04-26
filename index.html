@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helious - Smart Supply Chain & Logistics</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg-primary: #0a0f0d;
+    --bg-secondary: #111a16;
+    --bg-card: #162019;
+    --accent: #00e68a;
+    --accent-dim: #00b36b;
+    --accent-glow: rgba(0,230,138,0.15);
+    --accent-glow2: rgba(0,230,138,0.06);
+    --text-primary: #e8f5ee;
+    --text-secondary: #8fa99a;
+    --text-muted: #5a7a68;
+    --border: #1e3329;
+    --danger: #ff6b6b;
+    --warning: #ffc857;
+    --info: #4ecdc4;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+
+  /* ===== SLIDE CONTAINER ===== */
+  .slides-wrapper {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    height: 100vh;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(30px) scale(0.97);
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+  }
+
+  /* ===== BACKGROUND EFFECTS ===== */
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    right: -15%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .slide::after {
+    content: '';
+    position: absolute;
+    bottom: -20%;
+    left: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, var(--accent-glow2) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .slide > * { position: relative; z-index: 1; }
+
+  /* ===== GRID PATTERN ===== */
+  .grid-pattern {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== TOP BAR ===== */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 40px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    background: rgba(10,15,13,0.8);
+    backdrop-filter: blur(12px);
+  }
+
+  .top-bar .brand {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .top-bar .slide-indicator {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .top-bar .slide-indicator span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-track {
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--info));
+    transition: width 0.5s ease;
+    border-radius: 0 2px 2px 0;
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  /* ===== SLIDE CONTENT ===== */
+  .slide-content {
+    max-height: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 30px 50px 20px;
+    overflow-y: auto;
+  }
+
+  .slide-content::-webkit-scrollbar { width: 4px; }
+  .slide-content::-webkit-scrollbar-track { background: transparent; }
+  .slide-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ===== TYPOGRAPHY ===== */
+  .slide-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-tag::before {
+    content: '';
+    width: 20px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .slide-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.1;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+  }
+
+  .slide-subtitle {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    max-width: 700px;
+  }
+
+  .two-col {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-top: -15px; /* 🔥 ini yang naikin tabel */
+}
+
+  /* ===== COVER SLIDE ===== */
+  .cover-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+    gap: 8px;
+  }
+
+  .cover-logo {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--accent), #00b36b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    color: var(--bg-primary);
+    margin-bottom: 16px;
+    box-shadow: 0 8px 40px var(--accent-glow);
+  }
+
+  .cover-logo img {
+  width: 100px;
+  height: auto;
+}
+
+  .cover-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: clamp(36px, 5.5vw, 60px);
+    line-height: 1.05;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .cover-title .highlight {
+    color: var(--accent);
+  }
+
+  .cover-desc {
+    font-size: 16px;
+    color: var(--text-secondary);
+    max-width: 560px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .cover-meta-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .cover-meta-item .label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .cover-meta-item .value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .cover-team {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 700px;
+  }
+
+  .cover-team span {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  /* ===== CARDS ===== */
+  .cards-grid {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .cards-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .cards-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .cards-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .card:hover {
+    border-color: var(--accent-dim);
+    box-shadow: 0 4px 24px var(--accent-glow2);
+    transform: translateY(-2px);
+  }
+
+  .card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .card-icon.green { background: rgba(0,230,138,0.12); color: var(--accent); }
+  .card-icon.red { background: rgba(255,107,107,0.12); color: var(--danger); }
+  .card-icon.yellow { background: rgba(255,200,87,0.12); color: var(--warning); }
+  .card-icon.blue { background: rgba(78,205,196,0.12); color: var(--info); }
+
+  .card-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+  }
+
+  .card-text {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ===== FLOW DIAGRAM ===== */
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .flow-node {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+    min-width: 100px;
+  }
+
+  .flow-node.accent {
+    border-color: var(--accent-dim);
+    background: linear-gradient(135deg, rgba(0,230,138,0.08), transparent);
+    color: var(--accent);
+  }
+
+  .flow-node.danger {
+    border-color: rgba(255,107,107,0.3);
+    background: rgba(255,107,107,0.06);
+    color: var(--danger);
+  }
+
+  .flow-arrow {
+    color: var(--text-muted);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* ===== PAIN POINT BADGES ===== */
+  .pain-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .pain-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    border-left: 3px solid var(--danger);
+    transition: all 0.3s ease;
+  }
+
+  .pain-item:hover {
+    border-left-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .pain-num {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--danger);
+    line-height: 1;
+    min-width: 28px;
+  }
+
+  .pain-item:hover .pain-num { color: var(--accent); }
+
+  .pain-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 3px;
+  }
+
+  .pain-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ===== O2C / P2P / R2R BLOCKS ===== */
+  .erp-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .erp-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .erp-block::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .erp-block.o2c::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .erp-block.p2p::before { background: linear-gradient(90deg, var(--info), transparent); }
+  .erp-block.r2r::before { background: linear-gradient(90deg, var(--warning), transparent); }
+
+  .erp-block-label {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+
+  .erp-block.o2c .erp-block-label { color: var(--accent); }
+  .erp-block.p2p .erp-block-label { color: var(--info); }
+  .erp-block.r2r .erp-block-label { color: var(--warning); }
+
+  .erp-block-fullname {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .erp-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .erp-step-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  .erp-block.o2c .erp-step-dot { background: var(--accent); }
+  .erp-block.p2p .erp-step-dot { background: var(--info); }
+  .erp-block.r2r .erp-step-dot { background: var(--warning); }
+
+  .erp-step-text {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.3;
+  }
+
+  .erp-container {
+    max-height: 80vh;
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+    margin-top: 10px;
+  }
+
+  .erp-left {
+    flex: 0.9;
+  }
+
+  .erp-right {
+    margin-top: -150px;
+  }
+
+  .erp-image {
+    width: 100%;
+    max-width: 700px;
+    height: auto;
+    display: block;
+  }
+
+  /* ===== MODULE MAPPING TABLE ===== */
+  .module-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin-top: 16px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .module-table thead th {
+    background: var(--bg-card);
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .module-table tbody td {
+    padding: 5px 8px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-primary);
+  }
+
+  .module-table tbody tr:last-child td { border-bottom: none; }
+
+  .module-table tbody tr:hover td { background: var(--bg-card); }
+
+  .module-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .module-badge.sd { background: rgba(0,230,138,0.12); color: var(--accent); }
+  .module-badge.mm { background: rgba(78,205,196,0.12); color: var(--info); }
+  .module-badge.fi { background: rgba(255,200,87,0.12); color: var(--warning); }
+
+  /* ===== METRICS ===== */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .metric-card:hover {
+    border-color: var(--accent-dim);
+    box-shadow: 0 4px 20px var(--accent-glow2);
+  }
+
+  .metric-value {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .metric-value.up::before { content: '\2191'; font-size: 18px; margin-right: 2px; }
+  .metric-value.down::before { content: '\2193'; font-size: 18px; margin-right: 2px; color: var(--danger); }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* ===== RISK CARDS ===== */
+  .risk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .risk-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    transition: all 0.3s ease;
+  }
+
+  .risk-card:hover {
+    border-color: rgba(255,107,107,0.3);
+  }
+
+  .risk-icon {
+    font-size: 16px;
+    color: var(--warning);
+    margin-top: 2px;
+  }
+
+  .risk-title {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .risk-desc {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* ===== TIMELINE ===== */
+  .timeline {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .timeline-phase {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+  }
+
+  .phase-num {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: 36px;
+    color: var(--accent);
+    opacity: 0.2;
+    line-height: 1;
+    margin-bottom: -8px;
+  }
+
+  .phase-period {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .phase-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .phase-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .phase-list li {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .phase-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  /* ===== CONCLUSION ===== */
+  .conclusion-box {
+    background: linear-gradient(135deg, rgba(0,230,138,0.08), var(--bg-card));
+    border: 1px solid rgba(0,230,138,0.2);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-top: 16px;
+  }
+
+  .conclusion-text {
+    font-size: 15px;
+    color: var(--text-primary);
+    line-height: 1.8;
+  }
+
+  .conclusion-text strong {
+    color: var(--accent);
+  }
+
+  /* ===== TWO COL LAYOUT ===== */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 10px;
+  }
+
+  .col-section-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .col-section-title i { font-size: 14px; color: var(--accent); }
+
+  /* ===== NAV CONTROLS ===== */
+  .nav-controls {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(17,26,22,0.9);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 20px;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+  }
+
+  .nav-btn:hover {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+    background: rgba(0,230,138,0.06);
+  }
+
+  .nav-btn:active { transform: scale(0.93); }
+
+  .nav-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .nav-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .nav-dot.active {
+    background: var(--accent);
+    width: 24px;
+    border-radius: 4px;
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  .nav-timer {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .slide-content { padding: 20px 24px; }
+    .cards-grid.cols-3, .cards-grid.cols-4 { grid-template-columns: 1fr 1fr; }
+    .timeline { grid-template-columns: 1fr; }
+    .metrics-row { grid-template-columns: 1fr 1fr; }
+    .risk-grid { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .cover-team { max-width: 100%; }
+    .module-table { font-size: 11px; }
+    .module-table thead th, .module-table tbody td { padding: 8px 10px; }
+    .erp-container { flex-direction: column; gap: 16px; }
+    .erp-right { margin-top: 0; }
+  }
+
+  @media (max-width: 600px) {
+    .cards-grid.cols-2 { grid-template-columns: 1fr; }
+    .metrics-row { grid-template-columns: 1fr; }
+    .top-bar { padding: 12px 16px; }
+    .slide-title { font-size: 24px; }
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide.active .anim-1 { animation: fadeInUp 0.5s 0.1s both; }
+  .slide.active .anim-2 { animation: fadeInUp 0.5s 0.2s both; }
+  .slide.active .anim-3 { animation: fadeInUp 0.5s 0.3s both; }
+  .slide.active .anim-4 { animation: fadeInUp 0.5s 0.4s both; }
+  .slide.active .anim-5 { animation: fadeInUp 0.5s 0.5s both; }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 8px 40px var(--accent-glow); }
+    50% { box-shadow: 0 8px 60px rgba(0,230,138,0.25); }
+  }
+
+  .cover-logo { animation: pulse-glow 3s ease-in-out infinite; }
+
+  /* ===== FLOATING PARTICLES ===== */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float-particle linear infinite;
+  }
+
+  @keyframes float-particle {
+    0% { opacity: 0; transform: translateY(100vh) scale(0); }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide { transition: opacity 0.2s ease; transform: none !important; }
+    .slide.active { transform: none !important; }
+    .slide.active .anim-1, .slide.active .anim-2, .slide.active .anim-3,
+    .slide.active .anim-4, .slide.active .anim-5 { animation: none; opacity: 1; }
+    .cover-logo { animation: none; }
+    .particle { animation: none; display: none; }
+  }
+
+  .nav-controls {
+  display: none;
+}
+
+.thankyou-text {
+  font-size: 80px;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  color: var(--accent);
+}
+
+</style>
+</head>
+<body>
+
+<!-- Partikel latar belakang -->
+<div class="particles" id="particles"></div>
+
+<!-- Wrapper Slide -->
+<div class="slides-wrapper" id="slidesWrapper">
+
+  <!-- ==================== SLIDE 1: COVER ==================== -->
+  <div class="slide active" data-slide="0">
+    <div class="grid-pattern"></div>
+    <div class="top-bar">
+      <div class="brand">Helious</div>
+      <div class="slide-indicator"><span>01</span> / 10</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:11.1%"></div></div>
+    <div class="slide-content">
+      <div class="cover-content">
+        <div class="cover-logo anim-1">
+          <img src="image/logo.png" alt="Logo Helious">
+        </div>
+        <div class="cover-title anim-2">Perancangan Proses Bisnis<br><span class="highlight">Smart Supply Chain</span></div>
+        <div class="cover-desc anim-3">Integrasi proses bisnis UMKM Helious melalui pendekatan ERP (SAP) dengan konsep O2C, P2P, dan R2R</div>
+        <div class="cover-meta anim-4">
+          <div class="cover-meta-item"><span class="label">Mata Kuliah</span><span class="value">Smart Supply Chain & Logistics</span></div>
+          <div class="cover-meta-item"><span class="label">Dosen</span><span class="value">Dr. Kurnia Hardi, S.E., MBA.</span></div>
+          <div class="cover-meta-item"><span class="label">Program Studi</span><span class="value">Bisnis Digital - FE Unpak</span></div>
+        </div>
+        <div class="cover-team anim-5">
+          <span>Wildah Nadzifatu S. [023124054]</span>
+          <span>Naufal Aditya Y. [023124066]</span>
+          <span>Azhari Fiqri D. [023124072]</span>
+          <span>Silvia Macpal [023124111]</span>
+          <span>Siti Nuraida [023124137]</span>
+          <span>Agung Gunawan [023124163]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 2: PROFIL BISNIS ==================== -->
+  <div class="slide" data-slide="1">
+    <div class="grid-pattern"></div>
+    <div class="top-bar">
+      <div class="brand">Helious</div>
+      <div class="slide-indicator"><span>02</span> / 10</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:22.2%"></div></div>
+    <div class="slide-content">
+      <div class="slide-tag anim-1">Profil Bisnis</div>
+      <div class="slide-title anim-2">Mengenal Helious</div>
+      <div class="slide-subtitle anim-3">UMKM apparel olahraga berusia 2 tahun yang mengedepankan kualitas bahan premium dan produk custom untuk komunitas olahraga.</div>
+      <div class="cards-grid cols-4 anim-4">
+        <div class="card">
+          <div class="card-icon green"><i class="fas fa-tshirt"></i></div>
+          <div class="card-title">Bidang Usaha</div>
+          <div class="card-text">Apparel olahraga — custom jersey futsal & sepak bola</div>
+        </div>
+        <div class="card">
+          <div class="card-icon blue"><i class="fas fa-box-open"></i></div>
+          <div class="card-title">Produk</div>
+          <div class="card-text">Jersey custom, jaket, celana training, t-shirt ready stock</div>
+        </div>
+        <div class="card">
+          <div class="card-icon yellow"><i class="fas fa-users"></i></div>
+          <div class="card-title">Target Pasar</div>
+          <div class="card-text">Komunitas olahraga dan individu yang membutuhkan produk custom berkualitas</div>
+        </div>
+        <div class="card">
+          <div class="card-icon green"><i class="fas fa-gem"></i></div>
+          <div class="card-title">Positioning</div>
+          <div class="card-text">Kualitas premium (bahan jacquard), bukan kompetisi harga</div>
+        </div>
+      </div>
+      <div class="flow-row anim-5">
+        <div class="flow-node accent">Custom Order</div>
+        <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="flow-node">Desain Customer</div>
+        <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="flow-node">Produksi</div>
+        <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="flow-node accent">Ready Stock</div>
+        <div class="flow-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="flow-node">Pre-Order</div>
+      </div>
+      <div class="flow-row anim-5" style="margin-top:8px;">
+        <div class="flow-node" style="border-color:var(--accent-dim);"><i class="fab fa-instagram" style="color:var(--accent);margin-right:6px;"></i>Instagram</div>
+        <div class="flow-node"><i class="fab fa-whatsapp" style="color:var(--info);margin-right:6px;"></i>WhatsApp</div>
+        <div class="flow-node" style="opacity:0.5;">Sistem terintegrasi? <i class="fas fa-times" style="color:var(--danger);margin-left:4px;"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 3: PROSES SAAT INI ==================== -->
+  <div class="slide" data-slide="2">
+    <div class="grid-pattern"></div>
+    <div class="top-bar">
+      <div class="brand">Helious</div>
+      <div class="slide-indicator"><span>03</span> / 10</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:33.3%"></div></div>
+    <div class="slide-content">
+      <div class="slide-tag anim-1">Proses Bisnis Saat Ini</div>
+      <div class="slide-title anim-2">Alur Operasional Semi-Manual</div>
+      <div class="slide-subtitle anim-3">Proses bisnis melibatkan 6 aktor utama dengan pencatatan manual dan data yang belum terintegrasi antar divisi.</div>
+      <div class="flow-row anim-4" style="text-align:center;">
+        <img src="image/alur1.png" alt="Alur Operasional"
+            style="width:90%; max-width:800px; display:block; margin:auto;">
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 4: IDENTIFIKASI PAIN POINTS ==================== -->
+  <div class="slide" data-slide="3">
+    <div class="grid-pattern"></div>
+    <div class="top-bar">
+      <div class="brand">Helious</div>
+      <div class="slide-indicator"><span>04</span> / 10</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:44.4%"></div></div>
+    <div class="slide-content">
+      <div class="slide-tag anim-1">Identifikasi Masalah</div>
+      <div class="slide-title anim-2">Tiga Point Permasalahan</div>
+      <div class="slide-subtitle anim-3">Hasil analisis proses bisnis saat ini mengungkapkan tiga permasalahan kritis yang menghambat efisiensi dan skalabilitas Helious.</div>
+      <div class="pain-list anim-4">
+        <div class="pain-item">
+          <div class="pain-num">01</div>
+          <div>
+            <div class="pain-title">Pencatatan Data Manual & Tidak Terintegrasi</div>
+            <div class="pain-desc">Pesanan, stok, dan keuangan dicatat di media terpisah. Menyebabkan duplikasi data, kesalahan pencatatan, dan inkonsistensi informasi antar divisi.</div>
+          </div>
+        </div>
+        <div class="pain-item">
+          <div class="pain-num">02</div>
+          <div>
+            <div class="pain-title">Ketidakefisienan Proses Operasional</div>
+            <div class="pain-desc">Banyak aktivitas manual seperti cek stok dan komunikasi antar bagian. Revisi desain berulang memperlambat produksi dan memperpanjang waktu proses.</div>
+          </div>
+        </div>
+        <div class="pain-item">
+          <div class="pain-num">03</div>
+          <div>
+            <div class="pain-title">Keterbatasan Monitoring & Pengambilan Keputusan</div>
+            <div class="pain-desc">Tidak adanya sistem terintegrasi menyulitkan pemantauan status pesanan, ketersediaan stok, dan kondisi keuangan secara real-time untuk keputusan cepat.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 5: DESAIN MASA DEPAN - O2C P2P R2R ==================== -->
+  <div class="slide" data-slide="4">
+    <div class="grid-pattern"></div>
+    <div class="top-bar">
+      <div class="brand">Helious</div>
+      <div class="slide-indicator"><span>05</span> / 10</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:55.5%"></div></div>
+    <div class="slide-content">
+      <div class="slide-tag">Desain Proses Masa Depan</div>
+      <div class="slide-title">Integrasi ERP: O2C, P2P, R2R</div>
+      <div class="slide-subtitle">Tiga proses bisnis terintegrasi yang menghubungkan seluruh aktor dalam satu sistem terpusat berbasis SAP.</div>
+      <div class="erp-container">
+        <!-- KIRI -->
+        <div class="erp-left">
+          <img src="image/alur2.png" class="erp-image" alt="Alur ERP Terintegrasi">
+        </div>
+        <!-- KANAN -->
+        <div class="erp-right">
+          <div class="erp-blocks">
+            <div class="erp-block o2c">
+              <div class="erp-block-label">O2C</div>
+              <div class="erp-block-fullname">Order-to-Cash</div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Pelanggan pesan via sistem digital</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Verifikasi pesanan & cek stok otomatis</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Reservasi stok & perintah produksi</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Monitoring real-time hingga pengiriman</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Invoice otomatis & pencatatan pembayaran</div></div>
+            </div>
+            <div class="erp-block p2p">
+              <div class="erp-block-label">P2P</div>
+              <div class="erp-block-fullname">Purchase-to-Pay</div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Notifikasi stok tidak mencukupi</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Pembuatan PO digital ke pemasok</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Konfirmasi penerimaan bahan via sistem</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Update stok otomatis saat barang masuk</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Pembayaran tercatat & terhubung ke keuangan</div></div>
+            </div>
+            <div class="erp-block r2r">
+              <div class="erp-block-label">R2R</div>
+              <div class="erp-block-fullname">Record-to-Report</div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Seluruh transaksi O2C & P2P terekam otomatis</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Pemasukan & pengeluaran terintegrasi</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Laporan laba rugi real-time</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Laporan arus kas otomatis</div></div>
+              <div class="erp-step"><div class="erp-step-dot"></div><div class="erp-step-text">Analisis kinerja bisnis akurat & cepat</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 6: PEMETAAN MODUL ERP ==================== -->
+  <div class="slide" data-slide="5">
+    <div class="grid-pattern"></div>
+    <div class="top-bar">
+      <div class="brand">Helious</div>
+      <div class="slide-indicator"><span>06</span> / 10</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:66.6%"></div></div>
+    <div class="slide-content">
+      <div class="slide-tag anim-1">Pemetaan Modul ERP</div>
+      <div class="slide-title anim-2">Mapping ke SD, MM, FI</div>
+      <div class="slide-subtitle anim-3">Setiap aktivitas bisnis dipetakan ke modul SAP yang sesuai — memastikan proses terstruktur dan fungsional.</div>
+      <div class="two-col anim-4">
+        <div>
+          <table class="module-table">
+            <thead>
+              <tr>
+                <th>Aktivitas Bisnis</th>
+                <th>Aktor</th>
+                <th>Modul ERP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Input & verifikasi data pesanan</td>
+                <td>Tim Penjualan</td>
+                <td><span class="module-badge sd"><i class="fas fa-circle" style="font-size:6px;"></i> SD</span></td>
+              </tr>
+              <tr>
+                <td>Pembuatan invoice penjualan</td>
+                <td>Tim Penjualan</td>
+                <td><span class="module-badge sd"><i class="fas fa-circle" style="font-size:6px;"></i> SD</span></td>
+              </tr>
+              <tr>
+                <td>Pengiriman barang ke pelanggan</td>
+                <td>Gudang</td>
+                <td><span class="module-badge sd"><i class="fas fa-circle" style="font-size:6px;"></i> SD</span></td>
+              </tr>
+              <tr>
+                <td>Pengecekan ketersediaan stok</td>
+                <td>Gudang</td>
+                <td><span class="module-badge mm"><i class="fas fa-circle" style="font-size:6px;"></i> MM</span></td>
+              </tr>
+              <tr>
+                <td>Pembuatan purchase order (PO)</td>
+                <td>Tim Pembelian</td>
+                <td><span class="module-badge mm"><i class="fas fa-circle" style="font-size:6px;"></i> MM</span></td>
+              </tr>
+              <tr>
+                <td>Penerimaan bahan dan update stok</td>
+                <td>Gudang</td>
+                <td><span class="module-badge mm"><i class="fas fa-circle" style="font-size:6px;"></i> MM</span></td>
+              </tr>
+              <tr>
+                <td>Pencatatan transaksi penjualan</td>
+                <td>Keuangan</td>
+                <td><span class="module-badge fi"><i class="fas fa-circle" style="font-size:6px;"></i> FI</span></td>
+              </tr>
+              <tr>
+                <td>Pembuatan laporan keuangan</td>
+                <td>Keuangan</td>
+                <td><span class="module-badge fi"><i class="fas fa-circle" style="font-size:6px;"></i> FI</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="col-section-title"><i class="fas fa-cubes"></i> Penjelasan Modul</div>
+          <div class="card" style="margin-bottom:10px;">
+            <div class="card-title" style="color:var(--accent);">Sales & Distribution (SD)</div>
+            <div class="card-text">Mengelola seluruh siklus penjualan — mulai dari penerimaan order, penetapan harga, hingga pengiriman dan penagihan ke pelanggan.</div>
+          </div>
+          <div class="card" style="margin-bottom:10px;">
+            <div class="card-title" style="color:var(--info);">Material Management (MM)</div>
+            <div class="card-text">Mengelola persediaan dan pengadaan bahan — mencakup pemantauan stok, pembuatan PO, hingga penerimaan barang dari pemasok.</div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="color:var(--warning);">Financial Accounting (FI)</div>
+            <div class="card-text">Mengelola keuangan — pencatatan arus kas dari pelanggan dan ke pemasok, serta penyusunan laporan keuangan secara otomatis.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 7: NILAI DIGITAL ==================== -->
+  <div class="slide" data-slide="6">
+    <div class="grid-pattern"></div>
+    <div class="top-bar">
+      <div class="brand">Helious</div>
+      <div class="slide-indicator"><span>07</span> / 10</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:77.7%"></div></div>
+    <div class="slide-content">
+      <div class="slide-tag anim-1">Nilai Digital</div>
+      <div class="slide-title anim-2">Dampak ERP terhadap Kinerja Supply Chain</div>
+      <div class="slide-subtitle anim-3">Penerapan ERP memberikan nilai tambah signifikan pada empat aspek kritis proses bisnis Helious.</div>
+      <div class="metrics-row anim-4">
+        <div class="metric-card">
+          <div class="metric-value up">100%</div>
+          <div class="metric-label">Visibilitas Penjualan<br><span style="color:var(--accent);font-weight:600;">Pantau langsung oleh manajemen</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value down">Error</div>
+          <div class="metric-label">Akurasi Stok<br><span style="color:var(--accent);font-weight:600;">Pembaruan real-time</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value up">Cepat</div>
+          <div class="metric-label">Kecepatan Proses<br><span style="color:var(--accent);font-weight:600;">Integrasi antar fungsi</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value up">Live</div>
+          <div class="metric-label">Pelaporan<br><span style="color:var(--accent);font-weight:600;">Otomatis tanpa input ulang</span></div>
+        </div>
+      </div>
+      <div class="cards-grid cols-4 anim-5">
+        <div class="card">
+          <div class="card-icon green"><i class="fas fa-headset"></i></div>
+          <div class="card-title">Layanan</div>
+          <div class="card-text">Status pesanan dipantau real-time — kurangi miskomunikasi, tingkatkan kepuasan pelanggan.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon blue"><i class="fas fa-warehouse"></i></div>
+          <div class="card-title">Akurasi Stok</div>
+          <div class="card-text">Update stok otomatis dari transaksi penjualan & pembelian — minimalkan kesalahan pencatatan.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon yellow"><i class="fas fa-bolt"></i></div>
+          <div class="card-title">Kecepatan</div>
+          <div class="card-text">Alur kerja penjualan-gudang-keuangan berjalan dalam satu sistem terhubung.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon green"><i class="fas fa-chart-line"></i></div>
+          <div class="card-title">Pelaporan</div>
+          <div class="card-text">Laporan keuangan real-time mempercepat analisis manajemen dan pengambilan keputusan.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 8: RISIKO & REKOMENDASI ==================== -->
+  <div class="slide" data-slide="7">
+    <div class="grid-pattern"></div>
+    <div class="top-bar">
+      <div class="brand">Helious</div>
+      <div class="slide-indicator"><span>08</span> / 10</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:88.8%"></div></div>
+    <div class="slide-content">
+      <div class="slide-tag anim-1">Analisis Risiko & Rekomendasi</div>
+      <div class="slide-title anim-2">Mitigasi Risiko & Roadmap Implementasi</div>
+      <div class="slide-subtitle anim-3">Peta jalan implementasi bertahap selama 6 bulan untuk meminimalkan gangguan operasional.</div>
+      <div class="risk-grid anim-4">
+        <div class="risk-card">
+          <div class="risk-icon"><i class="fas fa-exchange-alt"></i></div>
+          <div>
+            <div class="risk-title">Hambatan Transisi</div>
+            <div class="risk-desc">Perubahan dari manual ke digital membutuhkan penyesuaian alur kerja antar divisi.</div>
+          </div>
+        </div>
+        <div class="risk-card">
+          <div class="risk-icon"><i class="fas fa-database"></i></div>
+          <div>
+            <div class="risk-title">Kesalahan Data</div>
+            <div class="risk-desc">Risiko error saat input atau migrasi data dari sistem lama ke ERP.</div>
+          </div>
+        </div>
+        <div class="risk-card">
+          <div class="risk-icon"><i class="fas fa-user-graduate"></i></div>
+          <div>
+            <div class="risk-title">Kebutuhan Pelatihan</div>
+            <div class="risk-desc">Karyawan perlu adaptasi dan pelatihan agar penggunaan sistem optimal.</div>
+          </div>
+        </div>
+        <div class="risk-card">
+          <div class="risk-icon"><i class="fas fa-coins"></i></div>
+          <div>
+            <div class="risk-title">Biaya Implementasi</div>
+            <div class="risk-desc">ERP membutuhkan investasi awal dan biaya pemeliharaan sistem berkelanjutan.</div>
+          </div>
+        </div>
+      </div>
+      <div class="timeline anim-5">
+        <div class="timeline-phase">
+          <div class="phase-num">01</div>
+          <div class="phase-period">BULAN 1–2</div>
+          <div class="phase-title">Digitalisasi & Standardisasi</div>
+          <ul class="phase-list">
+            <li>Migrasi ke cloud (Google Sheets) untuk akses real-time</li>
+            <li>Form digital pesanan terstruktur (Google Form)</li>
+            <li>Penerapan SKU sederhana untuk setiap produk & bahan</li>
+          </ul>
+        </div>
+        <div class="timeline-phase">
+          <div class="phase-num">02</div>
+          <div class="phase-period">BULAN 3–4</div>
+          <div class="phase-title">Manajemen Produksi & Persediaan</div>
+          <ul class="phase-list">
+            <li>Monitoring produksi FIFO untuk urutan kerja teratur</li>
+            <li>Buffer stock & koordinasi rutin dengan supplier</li>
+            <li>SOP revisi desain untuk kurangi keterlambatan</li>
+          </ul>
+        </div>
+        <div class="timeline-phase">
+          <div class="phase-num">03</div>
+          <div class="phase-period">BULAN 5–6</div>
+          <div class="phase-title">Integrasi Keuangan & Automasi</div>
+          <ul class="phase-list">
+            <li>Standarisasi perhitungan COGS per produk</li>
+            <li>Evaluasi aplikasi POS / inventory sederhana</li>
+            <li>Pemanfaatan data historis untuk keputusan strategis</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE 9: KESIMPULAN ==================== -->
+  <div class="slide" data-slide="8">
+    <div class="grid-pattern"></div>
+    <div class="top-bar">
+      <div class="brand">Helious</div>
+      <div class="slide-indicator"><span>09</span> / 10</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="slide-content">
+      <div class="slide-tag anim-1">Kesimpulan</div>
+      <div class="slide-title anim-2">Dari Manual Menuju Terintegrasi</div>
+      <div class="conclusion-box anim-3">
+        <div class="conclusion-text">
+          Proses bisnis Helious saat ini masih <strong>semi-manual</strong> — pencatatan pesanan, cek stok, pembelian bahan, dan keuangan berjalan terpisah. Kondisi ini menyebabkan <strong>kesalahan data, keterlambatan operasional, dan keterbatasan monitoring</strong>.
+          Melalui pendekatan <strong>ERP (SAP)</strong>, integrasi proses <strong>Order-to-Cash, Purchase-to-Pay, dan Record-to-Report</strong> menghubungkan seluruh aktivitas bisnis dalam satu sistem terpusat. Pemetaan ke modul <strong>SD, MM, dan FI</strong> memastikan proses terstruktur sesuai fungsi masing-masing.
+          Dengan implementasi bertahap 6 bulan, Helious dapat menjadi UMKM yang <strong>lebih modern, efisien, dan siap berkembang secara berkelanjutan</strong>.
+        </div>
+      </div>
+      <div class="cards-grid cols-3 anim-4">
+        <div class="card" style="text-align:center; border-color:rgba(0,230,138,0.2);">
+          <div class="card-icon green" style="margin:0 auto 10px;"><i class="fas fa-check-double"></i></div>
+          <div class="card-title">O2C Terintegrasi</div>
+          <div class="card-text">Pesanan hingga pembayaran tercatat otomatis dalam satu alur.</div>
+        </div>
+        <div class="card" style="text-align:center; border-color:rgba(78,205,196,0.2);">
+          <div class="card-icon blue" style="margin:0 auto 10px;"><i class="fas fa-link"></i></div>
+          <div class="card-title">P2P Transparan</div>
+          <div class="card-text">Pengadaan bahan terkontrol dari PO hingga pembayaran pemasok.</div>
+        </div>
+        <div class="card" style="text-align:center; border-color:rgba(255,200,87,0.2);">
+          <div class="card-icon yellow" style="margin:0 auto 10px;"><i class="fas fa-chart-pie"></i></div>
+          <div class="card-title">R2R Real-Time</div>
+          <div class="card-text">Laporan keuangan dan penjualan tersedia otomatis tanpa input ulang.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- ==================== SLIDE 10: THANK YOU ==================== -->
+<div class="slide" data-slide="9">
+  <div class="grid-pattern"></div>
+
+  <div class="top-bar">
+    <div class="brand">Helious</div>
+    <div class="slide-indicator"><span>10</span> / 10</div>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" style="width:100%"></div>
+  </div>
+
+  <div class="slide-content thankyou-slide">
+    <div class="thankyou-content">
+      <div class="thankyou-text">Terima Kasih</div>
+      <div class="thankyou-sub">
+        Kelompok 3F — Program Studi Bisnis Digital, FE Universitas Pakuan 2026
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- Navigasi Bawah -->
+<nav class="nav-controls" aria-label="Navigasi slide">
+  <button class="nav-btn" id="prevBtn" aria-label="Slide sebelumnya"><i class="fas fa-chevron-left"></i></button>
+  <div class="nav-dots" id="navDots"></div>
+  <button class="nav-btn" id="nextBtn" aria-label="Slide berikutnya"><i class="fas fa-chevron-right"></i></button>
+  <div class="nav-timer" id="timerDisplay">5:00</div>
+</nav>
+
+<script>
+  // ===== INISIALISASI SLIDE =====
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentSlide = 0;
+  let timerSeconds = 300;
+  let timerInterval = null;
+
+  // Buat navigasi dots
+  const navDotsContainer = document.getElementById('navDots');
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('role', 'button');
+    dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+    dot.addEventListener('click', function() { goToSlide(i); });
+    navDotsContainer.appendChild(dot);
+  }
+
+  // ===== FUNGSI NAVIGASI =====
+  function goToSlide(index) {
+    if (index < 0 || index >= totalSlides || index === currentSlide) return;
+    slides[currentSlide].classList.remove('active');
+    currentSlide = index;
+    slides[currentSlide].classList.add('active');
+
+    // Update dots
+    document.querySelectorAll('.nav-dot').forEach(function(dot, i) {
+      dot.classList.toggle('active', i === currentSlide);
+    });
+
+    // Update progress bar
+    var progressFill = slides[currentSlide].querySelector('.progress-fill');
+    if (progressFill) {
+      progressFill.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+    }
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', function() { goToSlide(currentSlide - 1); });
+  document.getElementById('nextBtn').addEventListener('click', function() { goToSlide(currentSlide + 1); });
+
+  // ===== KEYBOARD NAVIGATION =====
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault();
+      goToSlide(currentSlide + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      goToSlide(currentSlide - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      goToSlide(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      goToSlide(totalSlides - 1);
+    }
+  });
+
+  // ===== TOUCH/SWIPE SUPPORT =====
+  var touchStartX = 0;
+  var touchEndX = 0;
+
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    touchEndX = e.changedTouches[0].screenX;
+    var diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) goToSlide(currentSlide + 1);
+      else goToSlide(currentSlide - 1);
+    }
+  }, { passive: true });
+
+  // ===== TIMER 5 MENIT =====
+  var timerDisplay = document.getElementById('timerDisplay');
+
+  function updateTimer() {
+    var m = Math.floor(timerSeconds / 60);
+    var s = timerSeconds % 60;
+    timerDisplay.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+
+    if (timerSeconds <= 30) {
+      timerDisplay.style.color = '#ff6b6b';
+    } else if (timerSeconds <= 60) {
+      timerDisplay.style.color = '#ffc857';
+    } else {
+      timerDisplay.style.color = '';
+    }
+  }
+
+  function startTimer() {
+    timerInterval = setInterval(function() {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+        updateTimer();
+      } else {
+        clearInterval(timerInterval);
+        timerDisplay.textContent = 'Waktu Habis';
+        timerDisplay.style.color = '#ff6b6b';
+      }
+    }, 1000);
+  }
+
+  updateTimer();
+  startTimer();
+
+  // ===== PARTIKEL LATAR BELAKANG =====
+  var particlesContainer = document.getElementById('particles');
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!prefersReducedMotion) {
+    for (var i = 0; i < 25; i++) {
+      var particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.animationDuration = (8 + Math.random() * 12) + 's';
+      particle.style.animationDelay = (Math.random() * 10) + 's';
+      var size = (1 + Math.random() * 2) + 'px';
+      particle.style.width = size;
+      particle.style.height = size;
+      particlesContainer.appendChild(particle);
+    }
+  }
+</script>
+</body>
+</html>
